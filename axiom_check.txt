@@ -1,0 +1,77 @@
+Build completed successfully (3540 jobs).
+@projection_geometry : ∀ {n : ℕ},
+  0 < n →
+    ∀ (P : Adiabatic.Path n),
+      ContDiff ℝ 1 P →
+        (∀ (s : ℝ), IsProjection (P s)) →
+          ∀ (s : ℝ),
+            P s * deriv P s * P s = 0 ∧
+              deriv P s = (1 - P s) * deriv P s * P s + P s * deriv P s * (1 - P s) ∧
+                star (deriv P s) = deriv P s ∧
+                  star (kato P s) = -kato P s ∧
+                    Adiabatic.comm (kato P s) (P s) = deriv P s ∧
+                      ∀ (X : Op n),
+                        P s * X * P s = 0 →
+                          (1 - P s) * X * (1 - P s) = 0 → Adiabatic.comm X (P s) = deriv P s → X = kato P s
+'projection_geometry' depends on axioms: [propext, Classical.choice, Quot.sound]
+@kato_transport : ∀ {n : ℕ},
+  0 < n →
+    ∀ (P : Adiabatic.Path n),
+      ContDiff ℝ 2 P →
+        (∀ (s : ℝ), IsProjection (P s)) →
+          ∃ W, Evolves (kato P) W ∧ ∀ s ∈ runInterval, IsUnitary (W s) ∧ W s * P 0 = P s * W s
+'kato_transport' depends on axioms: [propext, Classical.choice, Quot.sound]
+@reduced_resolvent : ∀ {n : ℕ},
+  0 < n →
+    ∀ (g : ℝ) (D : SpectralPath n 1 g),
+      ∀ s ∈ runInterval,
+        ∃ R,
+          (D.H s - ↑(D.E s) • 1) * R = 1 - D.P s ∧
+            R * (D.H s - ↑(D.E s) • 1) = 1 - D.P s ∧
+              R * D.P s = 0 ∧
+                D.P s * R = 0 ∧ ‖R‖ ≤ g⁻¹ ∧ HasDerivAt D.P (-(R * deriv D.H s * D.P s + D.P s * deriv D.H s * R)) s
+'reduced_resolvent' depends on axioms: [propext, Classical.choice, Quot.sound]
+@comparison_identity : ∀ {n : ℕ},
+  0 < n →
+    ∀ (H P X U V : Adiabatic.Path n),
+      ContDiff ℝ 1 H →
+        (∀ (s : ℝ), star (H s) = H s) →
+          ContDiff ℝ 2 P →
+            (∀ (s : ℝ), IsProjection (P s)) →
+              ContDiff ℝ 1 X →
+                ∀ (T : ℝ),
+                  0 < T →
+                    Evolves (physicalGenerator H T) U →
+                      Evolves (adiabaticGenerator H P T) V →
+                        (∀ s ∈ window, Adiabatic.comm (H s) (X s) = kato P s) →
+                          ∀ s ∈ runInterval,
+                            star (V s) * U s - 1 =
+                              (Complex.I / ↑T) •
+                                (star (V s) * X s * U s - X 0 -
+                                  ∫ (t : ℝ) in 0..s, star (V t) * (deriv X t - kato P t * X t) * U t)
+'comparison_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+@quantitative_adiabatic : ∀ {n : ℕ},
+  0 < n →
+    ∀ (g : ℝ) (D : SpectralPath n 2 g) (M₁ M₂ : ℝ),
+      0 ≤ M₁ →
+        0 ≤ M₂ →
+          (∀ s ∈ runInterval, ‖deriv D.H s‖ ≤ M₁) →
+            (∀ s ∈ runInterval, ‖deriv (deriv D.H) s‖ ≤ M₂) →
+              ∀ (T : ℝ),
+                0 < T →
+                  ∀ (U : Adiabatic.Path n),
+                    Evolves (physicalGenerator D.H T) U →
+                      ∀ s ∈ runInterval, leakage D.P U s ≤ T⁻¹ * (2 * M₁ / g ^ 2 + M₂ / g ^ 2 + 7 * M₁ ^ 2 / g ^ 3)
+'quantitative_adiabatic' depends on axioms: [propext, Classical.choice, Quot.sound]
+@switching_adiabatic : ∀ {n : ℕ},
+  0 < n →
+    ∀ (k : ℕ),
+      2 ≤ k →
+        ∀ (g : ℝ) (D : SpectralPath n k g),
+          Switched D.H →
+            ∃ C,
+              0 ≤ C ∧
+                ∀ (T : ℝ),
+                  1 ≤ T →
+                    ∀ (U : Adiabatic.Path n), Evolves (physicalGenerator D.H T) U → leakage D.P U 1 ≤ C / T ^ (k - 1)
+'switching_adiabatic' depends on axioms: [propext, Classical.choice, Quot.sound]
